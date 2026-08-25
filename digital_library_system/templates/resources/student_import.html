@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Import students · Digital Library{% endblock %}
+{% block content %}
+<section class="auth-card wide-card"><p class="eyebrow">Administration</p><h1>Import students from CSV</h1><p class="muted">Use headers <code>matric_number</code>, <code>first_name</code>, <code>last_name</code>, <code>department</code>, and <code>level</code>. Every imported student must set a password on first access.</p><form method="post" enctype="multipart/form-data">{% csrf_token %}<label for="csv_file">CSV file</label><input id="csv_file" name="csv_file" type="file" accept=".csv,text/csv" required><button class="button primary" type="submit">Import students</button></form></section>
+{% endblock %}

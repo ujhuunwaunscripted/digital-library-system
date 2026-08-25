@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard · Digital Library{% endblock %}
+{% block content %}
+<section class="hero-card">
+  <p class="eyebrow">Administrator dashboard</p>
+  <h1>Library administration</h1>
+  <p class="muted">Manage provisioned student identities and academic resources from this protected area.</p>
+  <a class="button secondary" href="{% url 'accounts:change_password' %}">Change password</a>
+</section>
+{% endblock %}

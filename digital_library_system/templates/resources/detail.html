@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.title }} · Digital Library{% endblock %}
+{% block content %}
+<section class="content-card detail-card"><a class="text-link" href="{% url 'resources:resource_browse' %}">← Back to resources</a><span class="tag">{{ resource.get_category_display }}</span><h1>{{ resource.title }}</h1><p class="detail-meta">{{ resource.author|default:"Author not listed" }} · Added {{ resource.uploaded_at|date:"M j, Y" }}</p><div class="detail-description">{{ resource.description|linebreaks|default:"No description was provided for this resource." }}</div>{% if resource.file.name|lower|slice:"-4:" == ".pdf" %}<div class="pdf-toolbar"><button id="prev-page" class="button secondary" type="button">Previous</button><span>Page <strong id="page-number">1</strong> of <strong id="page-count">—</strong></span><button id="next-page" class="button secondary" type="button">Next</button></div><canvas id="pdf-canvas" aria-label="PDF preview"></canvas><p id="pdf-status" class="muted" aria-live="polite">Loading PDF preview…</p><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>
+const pdfUrl = "{% url 'resources:resource_file' resource.pk %}";
+const canvas = document.getElementById('pdf-canvas'); const context = canvas.getContext('2d'); const status = document.getElementById('pdf-status');
+let pdfDoc = null; let pageNum = 1; let rendering = false; let pending = null;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function renderPage(number) { rendering = true; pdfDoc.getPage(number).then(page => { const viewport = page.getViewport({scale: 1.35}); canvas.height = viewport.height; canvas.width = viewport.width; return page.render({canvasContext: context, viewport}).promise; }).then(() => { rendering = false; document.getElementById('page-number').textContent = pageNum; if (pending !== null) { const next = pending; pending = null; renderPage(next); } }).catch(() => { status.textContent = 'The PDF preview could not be loaded. Use the file action below.'; }); }
+function queuePage(number) { if (number < 1 || number > pdfDoc.numPages) return; if (rendering) pending = number; else { pageNum = number; renderPage(pageNum); } }
+pdfjsLib.getDocument(pdfUrl).promise.then(doc => { pdfDoc = doc; document.getElementById('page-count').textContent = doc.numPages; status.textContent = ''; renderPage(pageNum); }).catch(() => { status.textContent = 'The PDF preview could not be loaded. Use the file action below.'; });
+document.getElementById('prev-page').addEventListener('click', () => queuePage(pageNum - 1)); document.getElementById('next-page').addEventListener('click', () => queuePage(pageNum + 1));
+</script>{% else %}<div class="action-row"><a class="button primary" href="{% url 'resources:resource_file' resource.pk %}">Download file</a></div>{% endif %}</section>
+{% endblock %}

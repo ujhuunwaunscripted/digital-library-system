@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Verify matric number · Digital Library{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Student access</p>
+  <h1>Enter your matric number</h1>
+  <p class="muted">Your institution must provision your matric number before you can use the library.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label for="{{ form.matric_number.id_for_label }}">{{ form.matric_number.label }}</label>
+    {{ form.matric_number }}
+    {{ form.matric_number.errors }}
+    <button class="button primary" type="submit">Continue</button>
+  </form>
+  <p class="auth-link">Administrator? <a href="{% url 'accounts:admin_login' %}">Sign in here</a>.</p>
+</section>
+{% endblock %}

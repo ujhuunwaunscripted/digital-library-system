@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if login_type == 'administrator' %}Administrator login{% else %}Student login{% endif %} · Digital Library{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">{% if login_type == "administrator" %}Administrator access{% else %}Student access{% endif %}</p>
+  <h1>{% if login_type == "administrator" %}Administrator sign in{% else %}Student sign in{% endif %}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {{ field.errors }}
+    {% endfor %}
+    <button class="button primary" type="submit">Sign in</button>
+  </form>
+  {% if login_type == "administrator" %}
+    <p class="auth-link"><a href="{% url 'accounts:student_access' %}">Student access</a></p>
+  {% else %}
+    <p class="auth-link">Need to verify a different matric number? <a href="{% url 'accounts:student_access' %}">Start again</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

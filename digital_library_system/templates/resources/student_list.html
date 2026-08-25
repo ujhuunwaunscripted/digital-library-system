@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Manage students · Digital Library{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="section-heading"><div><p class="eyebrow">Administration</p><h1>Provisioned students</h1></div><div class="action-row"><a class="button secondary" href="{% url 'resources:student_import' %}">Import CSV</a><a class="button primary" href="{% url 'resources:student_create' %}">Add student</a></div></div>
+  <form class="filter-bar" method="get"><input type="search" name="q" value="{{ query }}" placeholder="Search matric number or name"><button class="button secondary" type="submit">Search</button></form>
+  {% if students %}<div class="table-wrap"><table><thead><tr><th>Matric number</th><th>Name</th><th>Department</th><th>Level</th><th>Password status</th></tr></thead><tbody>{% for student in students %}<tr><td><strong>{{ student.matric_number }}</strong></td><td>{{ student.get_full_name|default:"—" }}</td><td>{{ student.department|default:"—" }}</td><td>{{ student.level|default:"—" }}</td><td>{% if student.must_set_password or not student.has_usable_password %}<span class="status warning">First login pending</span>{% else %}<span class="status success">Active</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No provisioned students match this search.</p>{% endif %}
+</section>
+{% endblock %}

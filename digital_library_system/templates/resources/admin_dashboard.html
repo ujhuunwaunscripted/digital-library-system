@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard · Digital Library{% endblock %}
+{% block content %}
+<section class="hero-card">
+  <p class="eyebrow">Administrator dashboard</p>
+  <h1>Library administration</h1>
+  <div class="metrics-grid">
+    <div class="metric"><strong>{{ student_count }}</strong><span>provisioned students</span></div>
+    <div class="metric"><strong>{{ resource_count }}</strong><span>academic resources</span></div>
+  </div>
+  <nav class="action-row">
+    <a class="button primary" href="{% url 'resources:student_list' %}">Manage students</a>
+    <a class="button secondary" href="{% url 'resources:resource_list' %}">Manage resources</a>
+    <a class="button secondary" href="{% url 'accounts:change_password' %}">Change password</a>
+  </nav>
+</section>
+<section class="content-card">
+  <div class="section-heading"><h2>Recent uploads</h2><a href="{% url 'resources:resource_create' %}">Upload resource</a></div>
+  {% if recent_resources %}
+    <div class="list-stack">
+      {% for resource in recent_resources %}<div class="list-row"><div><strong>{{ resource.title }}</strong><span>{{ resource.get_category_display }} · {{ resource.uploaded_at|date:"M j, Y" }}</span></div><a href="{% url 'resources:resource_update' resource.pk %}">Edit</a></div>{% endfor %}
+    </div>
+  {% else %}<p class="muted">No resources have been uploaded yet.</p>{% endif %}
+</section>
+{% endblock %}

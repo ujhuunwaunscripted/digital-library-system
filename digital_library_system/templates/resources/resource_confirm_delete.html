@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Delete resource · Digital Library{% endblock %}
+{% block content %}
+<section class="auth-card"><p class="eyebrow">Administration</p><h1>Delete resource?</h1><p>Are you sure you want to delete <strong>{{ resource.title }}</strong>? This action cannot be undone.</p><form method="post">{% csrf_token %}<button class="button danger" type="submit">Delete permanently</button><a class="button secondary" href="{% url 'resources:resource_list' %}">Cancel</a></form></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Intelligent Librarian · Digital Library{% endblock %}
+{% block content %}
+<section class="content-card chat-card"><div class="section-heading"><div><p class="eyebrow">Student support</p><h1>Intelligent Librarian</h1></div><a class="button secondary" href="{% url 'resources:resource_browse' %}">Browse resources</a></div><p class="muted">Ask about topics, resource types, authors, or which available resource may help with your study. Answers are grounded in the library catalogue.</p><div id="chat-log" class="chat-log">{% if conversation %}{% for message in conversation.messages.all %}<div class="chat-message {{ message.role }}"><span>{{ message.role|title }}</span><p>{{ message.content }}</p></div>{% endfor %}{% else %}<div class="chat-message assistant"><span>Librarian</span><p>Hello. What academic resource are you looking for?</p></div>{% endif %}</div><form id="chat-form" class="chat-form">{% csrf_token %}<textarea id="question" name="question" rows="3" maxlength="1000" placeholder="For example: Which resources cover database design?" required></textarea><button class="button primary" type="submit">Ask librarian</button></form><p id="chat-status" class="muted" aria-live="polite"></p></section>
+<script>
+const form = document.getElementById('chat-form');
+const log = document.getElementById('chat-log');
+const question = document.getElementById('question');
+const status = document.getElementById('chat-status');
+let conversationId = {% if conversation %}{{ conversation.id }}{% else %}null{% endif %};
+function addMessage(role, text) { const item = document.createElement('div'); item.className = `chat-message ${role}`; item.innerHTML = `<span>${role === 'user' ? 'You' : 'Librarian'}</span><p></p>`; item.querySelector('p').textContent = text; log.appendChild(item); log.scrollTop = log.scrollHeight; }
+form.addEventListener('submit', async (event) => { event.preventDefault(); const text = question.value.trim(); if (!text) return; addMessage('user', text); question.value = ''; status.textContent = 'Searching the library…'; const token = form.querySelector('[name=csrfmiddlewaretoken]').value; try { const response = await fetch('{% url "chatbot:ask" %}', { method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': token}, body: JSON.stringify({question: text, conversation_id: conversationId}) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'The librarian is unavailable.'); conversationId = data.conversation_id; addMessage('assistant', data.answer); status.textContent = data.resources.length ? `Matched ${data.resources.length} catalogue resource(s).` : 'No catalogue resources matched.'; } catch (error) { addMessage('assistant', error.message); status.textContent = ''; } });
+</script>
+{% endblock %}

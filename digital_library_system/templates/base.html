@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Digital Library{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <button class="sidebar-toggle" data-sidebar-toggle aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:student_access' %}{% endif %}">Digital Library</a>
+    {% if user.is_authenticated %}
+      <div class="topbar-user">{{ user.get_full_name|default:user.username }} <a href="{% url 'accounts:logout' %}">Sign out</a></div>
+    {% endif %}
+  </header>
+  {% if user.is_authenticated %}
+    <aside class="sidebar" data-sidebar aria-label="Primary navigation">
+      <nav>
+        <a href="{% url 'accounts:dashboard' %}"><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+        {% if user.is_student %}
+          <a href="{% url 'resources:resource_browse' %}"><span class="nav-icon">⌕</span><span>Search resources</span></a>
+          <a href="{% url 'resources:resource_browse' %}"><span class="nav-icon">▦</span><span>Browse resources</span></a>
+          <a href="{% url 'chatbot:chat' %}"><span class="nav-icon">✦</span><span>Librarian chatbot</span></a>
+        {% else %}
+          <a href="{% url 'resources:student_list' %}"><span class="nav-icon">♙</span><span>Manage students</span></a>
+          <a href="{% url 'resources:resource_list' %}"><span class="nav-icon">▤</span><span>Manage resources</span></a>
+        {% endif %}
+      </nav>
+    </aside>
+  {% endif %}
+  <main class="page-shell{% if user.is_authenticated %} with-sidebar{% endif %}">
+    {% if messages %}
+      {% for message in messages %}<div class="alert {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

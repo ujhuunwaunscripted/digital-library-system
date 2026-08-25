@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Digital Library{% endblock %}
+{% block content %}
+<section class="auth-card wide-card"><p class="eyebrow">Administration</p><h1>{{ heading }}</h1>{% if resource %}<p class="muted">Current file: {{ resource.file.name }}</p>{% endif %}<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}<button class="button primary" type="submit">Save resource</button></form></section>
+{% endblock %}
